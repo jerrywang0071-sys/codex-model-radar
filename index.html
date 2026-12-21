@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>降智雷达 · Codex 模型评测</title>
+  <link rel="icon" href="/radar.svg">
+  <link rel="stylesheet" href="/ui.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <a class="brand" href="#overview"><img src="/radar.svg" width="36" height="36" alt="">降智雷达</a>
+    <nav><a href="#overview">评测看板</a><a href="#stability">稳定性</a><a href="#history">历史记录</a><a href="#tasks">测试题集</a></nav>
+    <div class="tools"><span id="connection">正在连接</span><button class="icon" id="theme" aria-label="切换深浅色"></button></div>
+  </div></header>
+  <main class="wrap">
+    <section class="titlebar">
+      <div><div class="flex"><h1>模型表现</h1><div class="select round"><select aria-label="评测轮次" id="round"></select></div></div><div id="meta"></div></div>
+      <div class="actions"><button class="btn" id="copy"></button><button class="btn primary" id="begin"></button></div>
+    </section>
+    <div id="status" role="status" hidden></div>
+    <section id="view"></section>
+    <footer>降智雷达 &nbsp; / &nbsp; Codex</footer>
+  </main>
+  <dialog id="modal"><div id="inner"></div></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

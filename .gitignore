@@ -1,0 +1,6 @@
+PROJECT_STATE_*.md
+.perq-checkpoint.json
+*.jsonl
+.env
+.env.*
+node_modules/
