@@ -4,3 +4,5 @@ PROJECT_STATE_*.md
 .env
 .env.*
 node_modules/
+*.test.mjs
+/perq-batch.mjs

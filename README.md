@@ -14,7 +14,6 @@
 - **自由设定运行次数与参与轮次**
   - **网页端「开始评测」**：可自由设置 **起始轮次** 与 **连跑次数（1–64 轮）**，跨轮自动跳过已完成组合；遇到停止、周额度上限或预算暂停时安全中止后续轮次。
   - **多轮对比区筛选**：可按需勾选或取消 **参与均值轮次**，自由决定拿哪几轮计算均值和双榜。
-  - **命令行并发批跑（`perq-batch.mjs`）**：支持直接指定运行次数（如 `2次`、`--runs=4`）、起止范围（`6+3`、`6-9`）或显式轮次（`3,4,5`），单题落盘断点防丢。
 - **额度保护与只存指标不存作答文本**
   - 运行前检查本机 Codex 账户可用档位与 `week` 周用量百分比，超出设定周上限或读数变化时暂停/停机，并发按软预算动态探测控制。
   - 落盘结果经 `stripRecord` 清理原始答案文本，仅保留得分、目标值、分项分、耗时和 Token 回执。
@@ -47,28 +46,6 @@ node server.mjs
 3. 选择要测试的模型、推理档位、并发检测上限和单轮软预算；
 4. 点击开始，看板每 3 秒自动刷新进度与实时图表。
 
-### 方式三：命令行高并发断点批跑（推荐全量扫测）
-
-```powershell
-# 1. 自由运行 N 次（自动从最早未测完的非归档轮次开始，周额度上限 50%，8 路单题并发）
-node perq-batch.mjs 2次 50 8
-node perq-batch.mjs --runs=3 60 8
-
-# 2. 从指定轮次起连跑 N 轮，或指定范围 / 显式轮次列表
-node perq-batch.mjs 6+4 60 8     # 第 6, 7, 8, 9 轮
-node perq-batch.mjs 6-9 60 8     # 第 6 到第 9 轮
-node perq-batch.mjs 3,4,5 50 8   # 指定第 3、4、5 轮
-```
-
-参数说明：
-- 第 1 个参数：轮次或次数表达式（支持 `N次`、`N轮`、`count=N`、`--runs=N`、`起始+次数`、`起始-结束` 或逗号列表）
-- 第 2 个参数：周额度停止线（`1–98`，单位 `%`）
-- 第 3 个参数：单题并发 worker 数（`1–12`，默认 `8`）
-
-批跑脚本每做完一道题会立刻保存到 `.perq-checkpoint.json`，4 题全部完成后写入 `results.jsonl` 并清理该组断点；中途被额度线截停或中断后再次运行即可从断点续跑。
-
----
-
 ## 默认评测题库（`frustrated-10`）
 
 共 64 套确定性参数卷（种子 `0..63`），逻辑推理与科研推断各占 50%，全部采用客观连续评分（0–100）：
@@ -93,7 +70,6 @@ node perq-batch.mjs 3,4,5 50 8   # 指定第 3、4、5 轮
 | `codex.mjs` | Codex `app-server` 通信封装、临时空工作区隔离、评测规则（`perqUntimedRules`）与逐题执行计分 |
 | `store.mjs` | `results.jsonl` / `tiebreak.jsonl` 持久化、计划验证（`plan`、`planSeries`、`resolveBatchRounds`）、脱敏与多轮调度器（`Job`、`MultiRoundJob`、`createJob`） |
 | `adaptive.mjs` / `capacity.mjs` | 并发探路、周额度读数检查（`inspectAccount`、`accountWindows`）与软预算预留（`reserve`、`preview`） |
-| `perq-batch.mjs` | 单题粒度多线程断点续跑命令行脚本 |
 | `quiz.mjs` / `frustrated10.mjs` | 题库生成、答案校验、多轮统计汇总与 3 分内双榜排序 |
 | `frustrated.mjs` / `frontier.mjs` / `signal.mjs` / `mixed.mjs` / `probe.mjs` / `open.mjs` / `focus.mjs` | 历史版本题库实现与归档兼容 |
 | `replicate.mjs` / `replicate-store.mjs` / `stability.mjs` / `tiebreak.mjs` | 同分加试与稳定性复测模块 |
@@ -102,12 +78,3 @@ node perq-batch.mjs 3,4,5 50 8   # 指定第 3、4、5 轮
 
 ---
 
-## 运行测试
-
-项目使用 Node.js 内置测试运行器，可直接执行全套单元测试：
-
-```powershell
-node --test
-```
-
-包含题库构造与锁题哈希校验、独立预言机验证、无时限协议（`perq-untimed-v1`）与归档隔离、双榜 3 分门槛排序、自定义运行次数（`resolveBatchRounds` / `planSeries` / `MultiRoundJob`）以及并发调度与隔离目录清理共 71 项测试。
